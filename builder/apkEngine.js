@@ -113,21 +113,38 @@ async function buildApk(config, onProgress) {
     fs.cpSync(path.join(templateDir, 'res'), resDir, { recursive: true });
 
     // 2. Setup App Icons
-    progress(2, 'Generating Multi-Density App Icons', 'Creating MDPI, HDPI, XHDPI, XXHDPI, XXXHDPI');
+    const iconLabel = config.iconBuffer 
+      ? `Applied custom logo (${config.iconSourceName || 'Custom'})` 
+      : 'Using engine default icon';
+    progress(2, 'Generating Multi-Density App Icons', iconLabel);
+
     if (config.iconBuffer) {
-      for (const [folder, size] of Object.entries(MIPMAP_SIZES)) {
-        const destFolder = path.join(resDir, folder);
-        if (!fs.existsSync(destFolder)) fs.mkdirSync(destFolder, { recursive: true });
+      try {
+        for (const [folder, size] of Object.entries(MIPMAP_SIZES)) {
+          const destFolder = path.join(resDir, folder);
+          if (!fs.existsSync(destFolder)) fs.mkdirSync(destFolder, { recursive: true });
+          
+          // Standard square/adaptive icon
+          await sharp(config.iconBuffer)
+            .resize(size, size, { fit: 'cover' })
+            .png()
+            .toFile(path.join(destFolder, 'ic_launcher.png'));
+
+          // Round icon
+          await sharp(config.iconBuffer)
+            .resize(size, size, { fit: 'cover' })
+            .png()
+            .toFile(path.join(destFolder, 'ic_launcher_round.png'));
+        }
+
+        // Splash screen logo
         await sharp(config.iconBuffer)
-          .resize(size, size, { fit: 'cover' })
+          .resize(384, 384, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
           .png()
-          .toFile(path.join(destFolder, 'ic_launcher.png'));
+          .toFile(path.join(resDir, 'drawable', 'splash_logo.png'));
+      } catch (iconErr) {
+        console.error('Error processing custom icon with sharp:', iconErr.message);
       }
-      // Also splash logo
-      await sharp(config.iconBuffer)
-        .resize(384, 384, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-        .png()
-        .toFile(path.join(resDir, 'drawable', 'splash_logo.png'));
     }
 
     // 3. Customize Colors & Strings
