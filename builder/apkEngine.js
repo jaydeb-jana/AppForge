@@ -208,6 +208,7 @@ async function buildApk(config, onProgress) {
       content = content.replace(/^package\s+com\.weptonative\.app;/m, `package ${packageName};`);
       // Replace references to R
       content = content.replace(/com\.weptonative\.app\.PullToRefreshView/g, `${packageName}.PullToRefreshView`);
+      content = content.replace(/PACKAGE_NAME/g, packageName);
       
       if (f === 'MainActivity.java') {
         content = content.replace(/TARGET_URL\s*=\s*"[^"]*"/, `TARGET_URL = "${escapeJavaString(targetUrl)}"`);

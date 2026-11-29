@@ -8,9 +8,15 @@ const { buildApk } = require('./builder/apkEngine');
 
 process.on('uncaughtException', (err) => {
   console.error('Uncaught Exception:', err);
+  fs.appendFileSync(path.join(__dirname, 'server_error.log'), `[${new Date().toISOString()}] Uncaught Exception: ${err.stack || err}\n`);
 });
 process.on('unhandledRejection', (reason, promise) => {
-  console.error('Unhandled Rejection:', reason);
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+  fs.appendFileSync(path.join(__dirname, 'server_error.log'), `[${new Date().toISOString()}] Unhandled Rejection: ${reason}\n`);
+});
+process.on('exit', (code) => {
+  console.log(`Process exit with code: ${code}`);
+  fs.appendFileSync(path.join(__dirname, 'server_error.log'), `[${new Date().toISOString()}] Process exited with code ${code}\n`);
 });
 
 const app = express();
@@ -558,8 +564,66 @@ app.get('/api/history', (req, res) => {
   res.json({ history: history.slice(0, 10) });
 });
 
-app.listen(PORT, () => {
+// --- Notification Server APIs (for Mobile App & Web Bridge) ---
+const userNotifications = new Map(); // userId -> [{ id, title, message, url, createdAt }]
+
+// Polling endpoint called by the Android App in background
+app.get('/api/notifications/poll', (req, res) => {
+  const { userId, lastId } = req.query;
+  if (!userId) {
+    return res.json({ hasNotification: false });
+  }
+
+  const list = userNotifications.get(userId) || [];
+  if (list.length === 0) {
+    return res.json({ hasNotification: false });
+  }
+
+  const latest = list[list.length - 1];
+  if (lastId && latest.id === lastId) {
+    return res.json({ hasNotification: false });
+  }
+
+  res.json({
+    hasNotification: true,
+    id: latest.id,
+    title: latest.title,
+    message: latest.message,
+    url: latest.url
+  });
+});
+
+// Endpoint for website or admin backend to send a notification to a specific user
+app.post('/api/notifications/send', (req, res) => {
+  const { userId, title, message, url } = req.body;
+  if (!userId || !title) {
+    return res.status(400).json({ success: false, error: 'userId and title are required' });
+  }
+
+  const notif = {
+    id: 'notif_' + Date.now(),
+    title,
+    message: message || '',
+    url: url || '',
+    createdAt: new Date().toISOString()
+  };
+
+  if (!userNotifications.has(userId)) {
+    userNotifications.set(userId, []);
+  }
+  userNotifications.get(userId).push(notif);
+
+  console.log(`[Notification] Dispatched to user "${userId}": "${title}"`);
+  res.json({ success: true, notification: notif });
+});
+
+const server = app.listen(PORT, () => {
   console.log(`====================================================`);
   console.log(`🚀 WebToNative APK Studio running on http://localhost:${PORT}`);
   console.log(`====================================================`);
+});
+
+server.on('error', (err) => {
+  console.error('Server listen error:', err);
+  fs.appendFileSync(path.join(__dirname, 'server_error.log'), `[${new Date().toISOString()}] Server listen error: ${err.stack || err}\n`);
 });

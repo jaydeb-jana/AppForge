@@ -57,6 +57,51 @@ To run and build APKs on any machine, ensure the following are installed:
 
 ---
 
+## 🔔 Native Push Notifications & Web Bridge
+
+AppForge includes a native bidirectional JavaScript bridge and a background polling notification service that allows your server to push notifications directly to users' phones **without any third-party services (like OneSignal or Firebase)**.
+
+### 1. In your Website / Web Application:
+Include `appforge-client.js` or call the bridge directly when a user logs in:
+
+```html
+<script src="appforge-client.js"></script>
+<script>
+  // Runs whenever your user logs in on the site
+  function onUserLoggedIn(userId) {
+    if (window.AppForge && AppForge.isNativeApp()) {
+      // User is inside the downloaded Native Android App!
+      // Register user and set your server's polling endpoint:
+      AppForge.registerUser(userId, 'https://yourwebsite.com/api/notifications/poll');
+      console.log('AppForge Native Android App detected! Notifications active.');
+    } else {
+      // User is in a standard desktop/mobile browser:
+      console.log('Standard web browser detected. No native notifications.');
+    }
+  }
+
+  // Trigger an instant native system notification from JavaScript:
+  // AppForge.sendNotification("Order Shipped!", "Your order #104 has been dispatched.", "https://yourwebsite.com/orders/104");
+</script>
+```
+
+### 2. On your Server:
+When your server wants to push a notification to a user's phone, return a JSON response from your polling endpoint:
+
+```json
+{
+  "hasNotification": true,
+  "id": "notif_987654",
+  "title": "New Message from Admin",
+  "message": "You received a new message in your inbox.",
+  "url": "https://yourwebsite.com/inbox"
+}
+```
+
+The Android app will automatically display a high-priority system notification with the app icon, sound, and vibration. Tapping the notification immediately opens the app to the specified target URL.
+
+---
+
 ## 📁 Project Structure
 
 ```

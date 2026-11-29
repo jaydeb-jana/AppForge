@@ -94,13 +94,27 @@ public class MainActivity extends Activity {
         btnRetry = findViewById(R.id.btnRetry);
         customViewContainer = findViewById(R.id.customViewContainer);
 
+        NotificationHelper.initNotificationChannel(this);
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 3003);
+            }
+        }
+
         setupWindowAppearance();
         setupWebView();
         setupPullToRefresh();
         setupOfflineHandling();
 
+        String launchUrl = TARGET_URL;
+        String notificationUrl = getIntent() != null ? getIntent().getStringExtra("notification_url") : null;
+        if (notificationUrl != null && !notificationUrl.isEmpty()) {
+            launchUrl = notificationUrl;
+        }
+
         if (NetworkUtils.isNetworkAvailable(this)) {
-            webView.loadUrl(TARGET_URL);
+            webView.loadUrl(launchUrl);
         } else {
             showOfflineScreen(true);
         }
@@ -153,6 +167,9 @@ public class MainActivity extends Activity {
         // Hardware acceleration & native feel
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
+
+        // AppForge Native JavaScript Interface for Browser <-> Native App communication
+        webView.addJavascriptInterface(new AppForgeNativeBridge(), "AppForgeNative");
 
         // Download Manager Listener
         webView.setDownloadListener(new DownloadListener() {
@@ -450,6 +467,18 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null) {
+            String notificationUrl = intent.getStringExtra("notification_url");
+            if (notificationUrl != null && !notificationUrl.isEmpty() && webView != null) {
+                webView.loadUrl(notificationUrl);
+            }
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
         try {
@@ -457,6 +486,58 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
         if (webView != null) {
             webView.destroy();
+        }
+    }
+
+    /**
+     * JavaScript Bridge exposed to WebView as window.AppForgeNative
+     */
+    public class AppForgeNativeBridge {
+        @android.webkit.JavascriptInterface
+        public boolean isNativeApp() {
+            return true;
+        }
+
+        @android.webkit.JavascriptInterface
+        public void registerUser(final String userId) {
+            registerUser(userId, "");
+        }
+
+        @android.webkit.JavascriptInterface
+        public void registerUser(final String userId, final String endpoint) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    NotificationHelper.registerUser(MainActivity.this, userId, endpoint);
+                    // Trigger immediate check
+                    NotificationService.enqueueWork(MainActivity.this);
+                }
+            });
+        }
+
+        @android.webkit.JavascriptInterface
+        public void logoutUser() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    NotificationHelper.logoutUser(MainActivity.this);
+                }
+            });
+        }
+
+        @android.webkit.JavascriptInterface
+        public String getUserId() {
+            return NotificationHelper.getUserId(MainActivity.this);
+        }
+
+        @android.webkit.JavascriptInterface
+        public void postNotification(final String title, final String message, final String clickUrl) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    NotificationHelper.showNotification(MainActivity.this, title, message, clickUrl, (int) (System.currentTimeMillis() % 100000));
+                }
+            });
         }
     }
 }

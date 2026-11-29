@@ -44,9 +44,10 @@ const ANDROID_JAR = getAndroidJar();
 const KEYSTORE = process.env.KEYSTORE || path.join(__dirname, '..', 'tools', 'release.jks');
 
 const AAPT2 = path.join(ANDROID_BUILD_TOOLS, 'aapt2.exe');
-const D8 = path.join(ANDROID_BUILD_TOOLS, 'd8.bat');
+const D8_JAR = path.join(ANDROID_BUILD_TOOLS, 'lib', 'd8.jar');
 const ZIPALIGN = path.join(ANDROID_BUILD_TOOLS, 'zipalign.exe');
-const APKSIGNER = path.join(ANDROID_BUILD_TOOLS, 'apksigner.bat');
+const APKSIGNER_JAR = path.join(ANDROID_BUILD_TOOLS, 'lib', 'apksigner.jar');
+const JAVA = JDK_BIN && fs.existsSync(path.join(JDK_BIN, 'java.exe')) ? path.join(JDK_BIN, 'java.exe') : 'java';
 const JAVAC = JDK_BIN && fs.existsSync(path.join(JDK_BIN, 'javac.exe')) ? path.join(JDK_BIN, 'javac.exe') : 'javac';
 const JAR = JDK_BIN && fs.existsSync(path.join(JDK_BIN, 'jar.exe')) ? path.join(JDK_BIN, 'jar.exe') : 'jar';
 
@@ -94,7 +95,21 @@ const javaFiles = fs.readdirSync(path.join(testDir, 'src', 'com', 'weptonative',
 execSync(`"${JAVAC}" -cp "${ANDROID_JAR}" ${javaFiles} -d "${binDir}"`, { env, stdio: 'inherit' });
 
 console.log('4. Converting class files to DEX with d8...');
-execSync(`cmd.exe /c "${D8}" --min-api 24 --output "${binDir}" ${path.join(binDir, 'com', 'weptonative', 'app', '*.class')}`, { env, stdio: 'inherit' });
+function getAllFiles(dirPath, arrayOfFiles = []) {
+  const files = fs.readdirSync(dirPath);
+  for (const file of files) {
+    const fullPath = path.join(dirPath, file);
+    if (fs.statSync(fullPath).isDirectory()) {
+      getAllFiles(fullPath, arrayOfFiles);
+    } else {
+      arrayOfFiles.push(fullPath);
+    }
+  }
+  return arrayOfFiles;
+}
+const classFiles = getAllFiles(path.join(binDir, 'com', 'weptonative', 'app')).filter(f => f.endsWith('.class'));
+const quotedClasses = classFiles.map(c => `"${c}"`).join(' ');
+execSync(`"${JAVA}" -cp "${D8_JAR}" com.android.tools.r8.D8 --min-api 24 --output "${binDir}" ${quotedClasses}`, { env, stdio: 'inherit' });
 
 console.log('5. Packaging DEX into APK...');
 execSync(`"${JAR}" uf "${unalignedApk}" -C "${binDir}" classes.dex`, { env, stdio: 'inherit' });
@@ -103,10 +118,10 @@ console.log('6. Aligning APK with zipalign...');
 execSync(`"${ZIPALIGN}" -v -p 4 "${unalignedApk}" "${alignedApk}"`, { env, stdio: 'inherit' });
 
 console.log('7. Signing APK with apksigner (Production Signature)...');
-execSync(`cmd.exe /c "${APKSIGNER}" sign --ks "${KEYSTORE}" --ks-key-alias apprelease --ks-pass pass:android123 --key-pass pass:android123 --out "${finalApk}" "${alignedApk}"`, { env, stdio: 'inherit' });
+execSync(`"${JAVA}" -jar "${APKSIGNER_JAR}" sign --ks "${KEYSTORE}" --ks-key-alias apprelease --ks-pass pass:android123 --key-pass pass:android123 --out "${finalApk}" "${alignedApk}"`, { env, stdio: 'inherit' });
 
 console.log('8. Verifying APK signature...');
-execSync(`cmd.exe /c "${APKSIGNER}" verify -v "${finalApk}"`, { env, stdio: 'inherit' });
+execSync(`"${JAVA}" -jar "${APKSIGNER_JAR}" verify -v "${finalApk}"`, { env, stdio: 'inherit' });
 
 const stats = fs.statSync(finalApk);
 console.log(`\n🎉 SUCCESS! Generated Production APK: ${finalApk}`);
