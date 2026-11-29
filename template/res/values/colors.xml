@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#2563EB</color>
+    <color name="colorPrimaryDark">#1D4ED8</color>
+    <color name="colorAccent">#3B82F6</color>
+    <color name="statusBarColor">#1D4ED8</color>
+    <color name="splash_bg_start">#0F172A</color>
+    <color name="splash_bg_end">#1E293B</color>
+    <color name="splash_title_color">#FFFFFF</color>
+    <color name="splash_subtitle_color">#94A3B8</color>
+    <color name="offline_bg">#F8FAFC</color>
+    <color name="offline_text">#1E293B</color>
+    <color name="offline_subtext">#64748B</color>
+    <color name="offline_button">#2563EB</color>
+    <color name="offline_button_text">#FFFFFF</color>
+</resources>

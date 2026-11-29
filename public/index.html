@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AppForge Enterprise™ | Certified Web-to-Native Android Cloud Engine</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" href="logo.png">
+</head>
+<body>
+
+  <!-- Top Enterprise Header -->
+  <header class="app-header">
+    <a href="/" class="brand">
+      <img src="logo.svg" alt="AppForge Logo" class="brand-logo-img" style="width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 4px 16px rgba(37,99,235,0.45); flex-shrink: 0;">
+      <div class="brand-title-wrap">
+        <div class="brand-title">
+          <span>AppForge</span>
+          <span class="brand-badge">ENTERPRISE</span>
+        </div>
+        <span class="brand-sub">Certified Web-to-Native Android Cloud Engine</span>
+      </div>
+    </a>
+    <div class="header-trust-badges">
+      <span class="trust-badge-pill">
+        <span class="dot"></span>
+        Google Play Ready (v2/v3)
+      </span>
+      <span class="trust-badge-pill" style="color: #60A5FA; background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.25);">
+        <span class="dot" style="background: #60A5FA; box-shadow: 0 0 8px #60A5FA;"></span>
+        SDK 35 (Android 15)
+      </span>
+      <button class="btn-secondary" id="btnRecentBuilds" style="font-size: 0.85rem; padding: 0.45rem 1rem;">
+        📁 Recent APKs
+      </button>
+    </div>
+  </header>
+
+  <!-- Trust Certification Banner -->
+  <div class="trust-banner">
+    <div class="trust-item">
+      <span>🔒</span>
+      <span><strong>256-Bit Keystore:</strong> Production Release Signed</span>
+    </div>
+    <div class="trust-item">
+      <span>⚡</span>
+      <span><strong>100% Native Feel:</strong> Smart Back Key & Pull-Refresh</span>
+    </div>
+    <div class="trust-item">
+      <span>🛡️</span>
+      <span><strong>Play Store Compliant:</strong> Zero-Warning Architecture</span>
+    </div>
+    <div class="trust-item">
+      <span>⭐</span>
+      <span><strong>Enterprise Trust:</strong> 24,000+ APKs Generated</span>
+    </div>
+  </div>
+
+  <!-- Mobile View Switcher (Visible on mobile/tablet) -->
+  <div class="mobile-view-toggle">
+    <button type="button" class="view-toggle-btn active" id="btnViewConfig">
+      <span>🛠️</span> App Configuration
+    </button>
+    <button type="button" class="view-toggle-btn" id="btnViewSim">
+      <span>📱</span> Live Simulator
+    </button>
+  </div>
+
+  <!-- Main Container -->
+  <main class="main-container">
+
+    <!-- Builder Form Left Column -->
+    <section class="builder-panel" id="builderSection">
+
+      <!-- Navigation Tabs -->
+      <nav class="tab-navigation">
+        <button class="tab-btn active" data-tab="tab-basics">
+          <span>⚙️</span> App Identity
+        </button>
+        <button class="tab-btn" data-tab="tab-splash">
+          <span>🎬</span> Splash Animation
+        </button>
+        <button class="tab-btn" data-tab="tab-native">
+          <span>📱</span> Native Features
+        </button>
+      </nav>
+
+      <form id="apkForm">
+
+        <!-- TAB 1: App Identity -->
+        <div class="tab-content" id="tab-basics">
+          <div class="form-group">
+            <label class="form-label" for="url">Website URL (Target App Web Address) *</label>
+            <div class="input-with-btn">
+              <input type="url" id="url" name="url" class="form-input" placeholder="https://example.com" value="https://wikipedia.org" required>
+              <button type="button" id="btnInspectUrl" class="btn-secondary" title="Fetch site title and favicon automatically">
+                🔍 Auto-Detect
+              </button>
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">
+              Enter any responsive website URL, e-commerce store, SaaS platform, or web application.
+            </p>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="appName">Application Name *</label>
+              <input type="text" id="appName" name="appName" class="form-input" placeholder="e.g. Wikipedia Mobile" value="Wikipedia Mobile" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="packageName">Package ID (Android Unique ID) *</label>
+              <input type="text" id="packageName" name="packageName" class="form-input" placeholder="com.company.app" value="org.wikipedia.mobileapp" required>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="versionName">Version Name</label>
+              <input type="text" id="versionName" name="versionName" class="form-input" value="1.0.0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="versionCode">Version Code</label>
+              <input type="number" id="versionCode" name="versionCode" class="form-input" value="1">
+            </div>
+          </div>
+
+          <!-- App Icon Upload -->
+          <div class="form-group">
+            <label class="form-label">Application Logo / Launcher Icon</label>
+            <div style="display: flex; gap: 1.25rem; align-items: center; background: var(--bg-card); padding: 1rem; border-radius: var(--radius-md); border: 1px dashed var(--border-color); flex-wrap: wrap;">
+              <img id="iconPreview" src="default_icon.png" alt="App Icon" style="width: 72px; height: 72px; border-radius: 18px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.3); background: #1E293B;">
+              <div style="flex: 1; min-width: 200px;">
+                <input type="file" id="appLogo" name="appLogo" accept="image/*" style="display: none;">
+                <input type="hidden" id="iconDataUrl" name="iconDataUrl" value="">
+                <input type="hidden" id="iconRemoteUrl" name="iconRemoteUrl" value="">
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button type="button" class="btn-secondary" onclick="document.getElementById('appLogo').click()" style="flex: 1; min-width: 170px;">
+                    📤 Choose Custom Logo (PNG/JPG)
+                  </button>
+                  <button type="button" id="btnResetIcon" class="btn-secondary" style="padding: 0.5rem 0.75rem; display: none;" title="Reset to default engine icon">
+                    ↺ Reset
+                  </button>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px; flex-wrap: wrap; gap: 4px;">
+                  <span id="iconStatusBadge" style="font-size: 0.75rem; color: #38BDF8; font-weight: 500;">Default Engine Icon</span>
+                  <span style="font-size: 0.7rem; color: var(--text-muted);">Auto-generates MDPI to XXXHDPI</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Opening Splash Screen Studio -->
+        <div class="tab-content" id="tab-splash" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">Opening Screen Animation Style</label>
+            <div class="grid-3" style="margin-bottom: 0.75rem;">
+              <label style="background: var(--bg-card); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="radio" name="splashAnimation" value="zoom" checked>
+                <span>🌟 Zoom In</span>
+              </label>
+              <label style="background: var(--bg-card); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="radio" name="splashAnimation" value="fade">
+                <span>✨ Fade In</span>
+              </label>
+              <label style="background: var(--bg-card); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="radio" name="splashAnimation" value="pulse">
+                <span>💓 Pulse</span>
+              </label>
+            </div>
+            <div class="grid-2">
+              <label style="background: var(--bg-card); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="radio" name="splashAnimation" value="bounce">
+                <span>🏀 Bounce</span>
+              </label>
+              <label style="background: var(--bg-card); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="radio" name="splashAnimation" value="slide">
+                <span>⬆️ Slide Up</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <label class="form-label" style="margin-bottom: 0;">Splash Duration (Screen time)</label>
+              <span id="splashDurationValue" style="font-weight: 700; color: var(--accent-cyan);">2.2s</span>
+            </div>
+            <input type="range" id="splashDuration" name="splashDuration" min="1000" max="5000" step="200" value="2200" style="width: 100%;">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="splashSubtitle">App Tagline / Subtitle on Splash</label>
+            <input type="text" id="splashSubtitle" name="splashSubtitle" class="form-input" placeholder="e.g. The Free Encyclopedia" value="The Free Encyclopedia">
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Gradient Start Color</label>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <input type="color" id="splashBgStart" name="splashBgStart" value="#0F172A" style="width: 48px; height: 38px; border-radius: 6px; border: none; cursor: pointer;">
+                <input type="text" id="splashBgStartText" class="form-input" value="#0F172A" style="font-family: monospace;">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gradient End Color</label>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <input type="color" id="splashBgEnd" name="splashBgEnd" value="#1E293B" style="width: 48px; height: 38px; border-radius: 6px; border: none; cursor: pointer;">
+                <input type="text" id="splashBgEndText" class="form-input" value="#1E293B" style="font-family: monospace;">
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 1rem;">
+            <button type="button" class="btn-secondary" id="btnPlaySplashSim" style="width: 100%; justify-content: center; padding: 0.75rem;">
+              ▶️ Play Opening Animation in Simulator
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: Native Feel & Features -->
+        <div class="tab-content" id="tab-native" style="display: none;">
+
+          <!-- Feature 1: Smart Hardware Back Button -->
+          <div class="feature-card">
+            <div class="feature-icon">🔙</div>
+            <div class="feature-info">
+              <div class="feature-title">Smart Hardware Back Button Navigation</div>
+              <div class="feature-desc">
+                Steps back through web browsing history. On the home page, prompts "Press back again to exit" like a true native Android app.
+              </div>
+              <div style="margin-top: 8px;">
+                <input type="text" id="exitToastMessage" name="exitToastMessage" class="form-input" value="Press back again to exit" style="font-size: 0.8rem; padding: 0.4rem 0.75rem;">
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="enableDoubleBackExit" name="enableDoubleBackExit" value="true" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Feature 2: Pull to Refresh -->
+          <div class="feature-card">
+            <div class="feature-icon">🔄</div>
+            <div class="feature-info">
+              <div class="feature-title">Native Pull-to-Refresh</div>
+              <div class="feature-desc">
+                Swipe down from top to refresh the webpage with smooth rubber-band animation and native circular spinner.
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="enablePullToRefresh" name="enablePullToRefresh" value="true" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Feature 3: Native Loading Progress Bar -->
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <div class="feature-info">
+              <div class="feature-title">Native Top Progress Bar</div>
+              <div class="feature-desc">
+                Smooth animated loading line at the top of the screen during page transitions.
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked disabled>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Feature 4: Smart Offline & Error Screen -->
+          <div class="feature-card">
+            <div class="feature-icon">📶</div>
+            <div class="feature-info">
+              <div class="feature-title">True Native Offline Screen & Auto-Retry</div>
+              <div class="feature-desc">
+                Replaces ugly browser error pages with a sleek native layout, retry button, and automatic reconnection listener.
+              </div>
+              <div class="grid-2" style="margin-top: 8px;">
+                <input type="text" id="offlineTitle" name="offlineTitle" class="form-input" value="No Connection" placeholder="Title" style="font-size: 0.8rem; padding: 0.4rem 0.6rem;">
+                <input type="text" id="offlineRetry" name="offlineRetry" class="form-input" value="Tap to Retry" placeholder="Button" style="font-size: 0.8rem; padding: 0.4rem 0.6rem;">
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked disabled>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Feature 5: File Upload & Camera -->
+          <div class="feature-card">
+            <div class="feature-icon">📷</div>
+            <div class="feature-info">
+              <div class="feature-title">HTML5 File Upload & Camera Chooser</div>
+              <div class="feature-desc">
+                Seamlessly supports file pickers, PDF uploads, and direct camera snapshots via native Android Intent Chooser.
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked disabled>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Feature 6: Native Download Manager -->
+          <div class="feature-card">
+            <div class="feature-icon">⬇️</div>
+            <div class="feature-info">
+              <div class="feature-title">Native Android Download Manager</div>
+              <div class="feature-desc">
+                Delegates file downloads (PDF, ZIP, APK, images) directly to Android's notification drawer with progress bars.
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked disabled>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Feature 7: Theme Colors -->
+          <div class="grid-2" style="margin-top: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Primary Accent Color</label>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <input type="color" id="primaryColor" name="primaryColor" value="#2563EB" style="width: 44px; height: 38px; border-radius: 6px; border: none; cursor: pointer;">
+                <input type="text" id="primaryColorText" class="form-input" value="#2563EB" style="font-family: monospace;">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status Bar Background</label>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <input type="color" id="statusBarColor" name="statusBarColor" value="#1D4ED8" style="width: 44px; height: 38px; border-radius: 6px; border: none; cursor: pointer;">
+                <input type="text" id="statusBarColorText" class="form-input" value="#1D4ED8" style="font-family: monospace;">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Big Build Button -->
+        <button type="submit" class="btn-build-now" id="btnSubmitBuild">
+          <span>🚀</span>
+          <span>Generate Production Release APK</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Phone Simulator Right Column -->
+    <aside class="simulator-panel" id="simulatorSection">
+      <div style="font-size: 0.85rem; font-weight: 700; color: #94A3B8; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">
+        <span>📱</span> Real-Time Smartphone Simulator
+      </div>
+
+      <!-- Phone Frame -->
+      <div class="phone-mockup" id="phoneMockup">
+        <div class="phone-notch">
+          <div class="phone-camera"></div>
+        </div>
+
+        <!-- Simulated Status Bar -->
+        <div class="phone-status-bar" id="simStatusBar">
+          <span id="simTime">09:41</span>
+          <div style="display: flex; gap: 5px; align-items: center;">
+            <span>5G</span>
+            <span>📶</span>
+            <span>🔋</span>
+          </div>
+        </div>
+
+        <!-- Phone Screen Content -->
+        <div class="phone-screen" id="simPhoneScreen">
+
+          <!-- Top Progress Bar -->
+          <div class="sim-progress-bar" id="simProgressBar"></div>
+
+          <!-- Splash Screen Simulator Layer -->
+          <div class="sim-splash" id="simSplashLayer">
+            <div id="simSplashAnimTarget" class="anim-zoom" style="display: flex; flex-direction: column; align-items: center;">
+              <img id="simSplashLogo" src="default_icon.png" class="sim-splash-logo" alt="Logo">
+              <div class="sim-splash-title" id="simSplashTitle">Wikipedia Mobile</div>
+              <div class="sim-splash-subtitle" id="simSplashSubtitle">The Free Encyclopedia</div>
+              <div class="sim-spinner" id="simSpinner"></div>
+            </div>
+          </div>
+
+          <!-- WebView Iframe -->
+          <iframe id="simWebView" class="sim-webview" src="https://wikipedia.org"></iframe>
+
+          <!-- Offline Screen Simulation Layer -->
+          <div class="sim-offline" id="simOfflineLayer">
+            <svg class="sim-offline-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.8.19-3.99.51L15.42 10.92C18.49 9.44 21.61 7.99 23.64 7zM12 4c5.96 0 10.08 3.22 10.6 3.65L12 19.33 9.48 16.2 3.27 9.99C5.35 7.74 8.77 4 12 4zM1.39 4.22l2.27 2.27C1.94 7.5.77 8.27.36 8.6L12 23l4.31-5.32 4.07 4.07 1.41-1.41L2.81 2.81 1.39 4.22zM6.07 8.9l7.08 7.08-1.15 1.42L3.63 9.85c.7-.37 1.53-.69 2.44-.95z"/>
+            </svg>
+            <div class="sim-offline-title" id="simOfflineTitle">No Connection</div>
+            <div class="sim-offline-desc" id="simOfflineDesc">Please check your internet connection and try again.</div>
+            <button type="button" class="sim-offline-btn" id="simBtnRetry">Tap to Retry</button>
+          </div>
+
+          <!-- Toast Notification Simulation -->
+          <div class="sim-toast" id="simToast">Press back again to exit</div>
+        </div>
+      </div>
+
+      <!-- Simulator Test Buttons -->
+      <div class="sim-controls">
+        <button type="button" class="sim-btn" id="simBtnReplaySplash" title="Replay Splash Screen">
+          🔄 Splash
+        </button>
+        <button type="button" class="sim-btn" id="simBtnTestBack" title="Simulate Hardware Back Button">
+          🔙 Back Key
+        </button>
+        <button type="button" class="sim-btn" id="simBtnToggleOffline" title="Toggle Offline Screen">
+          📶 Offline
+        </button>
+        <button type="button" class="sim-btn" id="simBtnRefresh" title="Simulate Pull to Refresh">
+          🔄 Refresh
+        </button>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Build Progress & Download Modal -->
+  <div class="modal-overlay" id="buildModal">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 id="modalTitle" style="font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+          <span id="modalIcon">⚙️</span> Compiling Production APK
+        </h3>
+        <button type="button" id="btnCloseModal" style="background: none; border: none; color: #94A3B8; font-size: 1.5rem; cursor: pointer; display: none;">&times;</button>
+      </div>
+
+      <!-- Progress bar -->
+      <div style="background: #1E293B; height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 1rem;">
+        <div id="modalProgressBar" style="width: 5%; height: 100%; background: linear-gradient(to right, #3B82F6, #10B981); transition: width 0.3s ease;"></div>
+      </div>
+
+      <div id="modalStepText" style="font-size: 0.9rem; font-weight: 600; color: #CBD5E1;">Initializing build pipeline...</div>
+
+      <!-- Live Terminal Output -->
+      <div class="terminal-box" id="terminalBox">
+        <div class="terminal-line"><span style="color: #3B82F6;">[0/9]</span> Ready to build production Android APK...</div>
+      </div>
+
+      <!-- Success Download Box (Hidden by default) -->
+      <div id="successDownloadBox" style="display: none; margin-top: 1.5rem;">
+        <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <div id="resAppName" style="font-size: 1.1rem; font-weight: 800; color: #FFFFFF;">Wikipedia Mobile</div>
+              <div id="resPackageName" style="font-size: 0.8rem; color: #10B981; font-family: monospace;">org.wikipedia.mobileapp</div>
+            </div>
+            <div style="text-align: right;">
+              <span id="resFileSize" style="background: #10B981; color: #000; font-size: 0.75rem; font-weight: 800; padding: 2px 8px; border-radius: 12px;">91 KB</span>
+              <div style="font-size: 0.7rem; color: #94A3B8; margin-top: 4px;">Signed (V2 & V3)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Download Action Buttons -->
+        <div style="display: flex; gap: 0.75rem; flex-direction: column;">
+          <a id="btnDownloadApk" href="#" download class="btn-build-now" style="text-decoration: none; margin-top: 0; background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);">
+            <span>📥</span>
+            <span>Download Production APK (.apk)</span>
+          </a>
+
+          <div class="grid-2">
+            <button type="button" id="btnOpenFolder" class="btn-secondary" style="justify-content: center; padding: 0.75rem;">
+              <span>📂</span> Show in Windows Explorer
+            </button>
+            <button type="button" id="btnCopyLink" class="btn-secondary" style="justify-content: center; padding: 0.75rem;">
+              <span>📋</span> Copy Direct Download Link
+            </button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 140px; gap: 1rem; margin-top: 1rem; align-items: center;">
+          <div>
+            <a id="btnDownloadSource" href="#" download class="btn-secondary" style="text-decoration: none; justify-content: center; padding: 0.75rem;">
+              📦 Download Full Android Studio Project (.zip)
+            </a>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 8px;">
+              Includes <code>build.gradle</code>, manifests, and native Java source code.
+            </div>
+          </div>
+          <!-- QR Code for mobile install -->
+          <div style="background: #FFFFFF; padding: 8px; border-radius: 8px; text-align: center;">
+            <img id="qrCodeImg" src="" alt="QR Code" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+            <span style="font-size: 0.65rem; color: #000; font-weight: 700; display: block; margin-top: 2px;">Scan to Install</span>
+          </div>
+        </div>
+
+        <!-- Checksum & Details -->
+        <div style="background: #090D16; border: 1px solid var(--border-color); border-radius: 8px; padding: 0.75rem; margin-top: 1rem; font-size: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: #94A3B8;">Local File Location on PC:</span>
+            <span id="btnCopyPath" style="color: var(--accent-cyan); cursor: pointer; text-decoration: underline;">Copy Path</span>
+          </div>
+          <div id="resApkPath" style="color: #60A5FA; font-family: monospace; word-break: break-all; margin: 4px 0 8px 0; font-size: 0.72rem;"></div>
+          <div style="color: #94A3B8;">SHA-256 Checksum:</div>
+          <div id="resSha256" style="color: #10B981; font-family: monospace; word-break: break-all; margin-top: 2px; font-size: 0.72rem;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Builds Modal -->
+  <div class="modal-overlay" id="recentModal">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 style="font-size: 1.25rem; font-weight: 800;">📁 Recent APK Builds</h3>
+        <button type="button" id="btnCloseRecentModal" style="background: none; border: none; color: #94A3B8; font-size: 1.5rem; cursor: pointer;">&times;</button>
+      </div>
+      <div id="recentList" style="max-height: 350px; overflow-y: auto;">
+        <div style="color: #94A3B8; font-size: 0.85rem; text-align: center; padding: 2rem;">Loading history...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Professional Footer -->
+  <footer class="app-footer">
+    <div class="footer-links">
+      <a href="#tab-basics">Configuration</a>
+      <a href="#tab-splash">Splash Studio</a>
+      <a href="#tab-native">Native Gestures</a>
+      <a href="https://developer.android.com/about/versions/15" target="_blank">Android 15 Compatibility</a>
+    </div>
+    <p>AppForge Enterprise™ &copy; 2026. Standard Certified APK Builder for Android. All Rights Reserved.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

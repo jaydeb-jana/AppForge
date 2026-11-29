@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+package-lock.json.log
+
+# Build outputs & temporary builds
+outputs/
+build_test/
+uploads/
+
+# Local tools & large binaries (>100MB blocked by GitHub)
+tools/jdk/
+
+# Environment and local configs
+.env
+.env.local
+
+# OS generated files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logs
+logs/
+*.log
+npm-debug.log*

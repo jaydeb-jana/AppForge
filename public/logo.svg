@@ -1,0 +1,84 @@
+
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="50%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0A0F1D" />
+    </linearGradient>
+
+    <!-- Outer Shield Border Gradient -->
+    <linearGradient id="borderGrad" x1="60" y1="40" x2="452" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="40%" stop-color="#3B82F6" />
+      <stop offset="70%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+
+    <!-- Primary Wing Gradient (Left) -->
+    <linearGradient id="leftWingGrad" x1="120" y1="120" x2="256" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="60%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+
+    <!-- Primary Wing Gradient (Right) -->
+    <linearGradient id="rightWingGrad" x1="392" y1="120" x2="256" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="60%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+
+    <!-- Center Core Glow -->
+    <linearGradient id="coreGrad" x1="256" y1="160" x2="256" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="50%" stop-color="#93C5FD" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+
+    <!-- Android Native Head / Arc Gradient -->
+    <linearGradient id="arcGrad" x1="190" y1="110" x2="322" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+
+    <!-- Drop Shadows -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2563EB" flood-opacity="0.5" />
+    </filter>
+
+    <filter id="coreGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#60A5FA" flood-opacity="0.75" />
+    </filter>
+  </defs>
+
+  <!-- Base Rounded Container / App Tile -->
+  <rect width="512" height="512" rx="120" fill="url(#bgGrad)" />
+  <rect x="6" y="6" width="500" height="500" rx="114" stroke="url(#borderGrad)" stroke-width="4" stroke-opacity="0.35" fill="none" />
+
+  <!-- Outer Shield Geometry -->
+  <path d="M256 64L396 116V246C396 338 334 416 256 448C178 416 116 338 116 246V116L256 64Z" 
+        stroke="url(#borderGrad)" stroke-width="8" stroke-linejoin="round" fill="rgba(15, 23, 42, 0.65)" filter="url(#glow)" />
+
+  <!-- Inner Forge Anvil / Stylized 'A' Wings -->
+  <!-- Left Wing -->
+  <path d="M256 128L166 288H218L256 220L294 288H346L256 128Z" fill="url(#leftWingGrad)" />
+
+  <!-- Right Wing Overlap -->
+  <path d="M256 128L346 288H294L256 220V128Z" fill="url(#rightWingGrad)" opacity="0.9" />
+
+  <!-- Native Platform Center Spark (Diamond & Energy Core) -->
+  <path d="M256 196L284 256L256 316L228 256Z" fill="url(#coreGrad)" filter="url(#coreGlow)" />
+
+  <!-- Futuristic Android Antennae / Crown -->
+  <circle cx="218" cy="116" r="7" fill="#60A5FA" />
+  <line x1="224" y1="124" x2="238" y2="148" stroke="#60A5FA" stroke-width="4" stroke-linecap="round" />
+  
+  <circle cx="294" cy="116" r="7" fill="#818CF8" />
+  <line x1="288" y1="124" x2="274" y2="148" stroke="#818CF8" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Native Mobile Base Foundation Bar -->
+  <rect x="186" y="340" width="140" height="14" rx="7" fill="url(#borderGrad)" />
+  <circle cx="256" cy="376" r="6" fill="#60A5FA" opacity="0.8" />
+</svg>

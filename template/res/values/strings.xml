@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WebToNative App</string>
+    <string name="exit_message">Press back again to exit</string>
+    <string name="offline_title">No Connection</string>
+    <string name="offline_desc">Please check your internet connection and try again.</string>
+    <string name="offline_retry">Tap to Retry</string>
+</resources>
