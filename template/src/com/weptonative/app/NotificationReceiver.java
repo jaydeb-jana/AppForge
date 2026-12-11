@@ -22,7 +22,17 @@ public class NotificationReceiver extends BroadcastReceiver {
         // Reschedule next check
         NotificationHelper.schedulePeriodicCheck(context);
 
-        // Fetch notifications from server in background thread
-        NotificationService.enqueueWork(context);
+        // Fetch notifications from server using goAsync() so OS keeps process alive during HTTP poll
+        final PendingResult pendingResult = goAsync();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    NotificationService.checkServerNotifications(context.getApplicationContext());
+                } finally {
+                    pendingResult.finish();
+                }
+            }
+        }).start();
     }
 }

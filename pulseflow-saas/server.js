@@ -26,6 +26,28 @@ const upload = multer({
 // Per-workspace in-memory store (seeded with realistic SaaS data)
 const workspaces = new Map();
 
+// Server push notification queue per user (for AppForge NotificationService background polling)
+const userNotifications = new Map();
+
+function queueNotification(userId, title, message, url = '/dashboard') {
+  const key = (userId || '').trim().toLowerCase();
+  if (!key) return null;
+  const notif = {
+    id: 'notif_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    title,
+    message: message || '',
+    url: url || '/dashboard',
+    createdAt: new Date().toISOString()
+  };
+  if (!userNotifications.has(key)) {
+    userNotifications.set(key, []);
+  }
+  const list = userNotifications.get(key);
+  list.push(notif);
+  if (list.length > 25) list.shift();
+  return notif;
+}
+
 function createSeedWorkspace(user) {
   return {
     user: {
@@ -139,6 +161,12 @@ app.post('/login', (req, res) => {
   if (!workspaces.has(sid)) {
     workspaces.set(sid, createSeedWorkspace(userPayload));
   }
+  queueNotification(
+    email,
+    'Welcome back to PulseFlow!',
+    `Signed in to ${userPayload.company}. Background push notifications are active.`,
+    '/dashboard'
+  );
   res.cookie('pf_user', JSON.stringify(userPayload), {
     signed: true,
     httpOnly: true,
@@ -207,6 +235,7 @@ app.post('/tasks', requireAuth, (req, res) => {
     };
     ws.tasks.unshift(newTask);
     ws.activities.unshift({ time: 'Just now', text: `Created task "${title}"` });
+    queueNotification(ws.user.email, 'New Sprint Task Added', `"${title}" (${newTask.priority} priority) was added to ${newTask.project}.`, '/dashboard');
   }
   res.redirect('/dashboard');
 });
@@ -324,6 +353,7 @@ app.post('/billing/plan', requireAuth, (req, res) => {
     status: 'Paid'
   });
   ws.activities.unshift({ time: 'Just now', text: `Switched subscription to ${newPlan} plan` });
+  queueNotification(ws.user.email, `Plan Updated: ${newPlan}`, `Invoice receipt (${amount}) is ready for download in Billing.`, '/billing');
 
   res.cookie('pf_user', JSON.stringify({
     name: ws.user.name,
@@ -396,6 +426,50 @@ app.post('/settings/profile', requireAuth, upload.single('avatar'), (req, res) =
     maxAge: 7 * 24 * 60 * 60 * 1000
   });
   res.redirect('/settings?saved=1');
+});
+
+// AppForge Native Background Notification Polling Endpoint
+app.get('/api/notifications/poll', (req, res) => {
+  const userId = (req.query.userId || '').trim().toLowerCase();
+  const lastId = (req.query.lastId || '').trim();
+  if (!userId) {
+    return res.json({ hasNotification: false });
+  }
+  const list = userNotifications.get(userId) || [];
+  if (list.length === 0) {
+    return res.json({ hasNotification: false });
+  }
+  const latest = list[list.length - 1];
+  if (lastId && latest.id === lastId) {
+    return res.json({ hasNotification: false });
+  }
+  res.json({
+    hasNotification: true,
+    id: latest.id,
+    title: latest.title,
+    message: latest.message,
+    url: latest.url
+  });
+});
+
+// Queue a Server Push Notification (from Settings Test Lab or Webhook)
+app.post('/api/notifications/send', (req, res) => {
+  const authUser = getAuthUser(req);
+  const userId = (req.body.userId || (authUser && authUser.email) || '').trim();
+  const title = (req.body.title || '').trim();
+  const message = (req.body.message || '').trim();
+  const url = (req.body.url || '/dashboard').trim();
+
+  if (!userId || !title) {
+    return res.status(400).json({ success: false, error: 'userId and title are required' });
+  }
+
+  const notif = queueNotification(userId, title, message, url);
+  res.json({
+    success: true,
+    notification: notif,
+    pollUrl: `/api/notifications/poll?userId=${encodeURIComponent(userId)}`
+  });
 });
 
 // 404 fallback

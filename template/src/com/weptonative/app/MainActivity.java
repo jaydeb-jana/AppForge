@@ -110,7 +110,12 @@ public class MainActivity extends Activity {
         String launchUrl = TARGET_URL;
         String notificationUrl = getIntent() != null ? getIntent().getStringExtra("notification_url") : null;
         if (notificationUrl != null && !notificationUrl.isEmpty()) {
-            launchUrl = notificationUrl;
+            launchUrl = resolveNotificationUrl(notificationUrl);
+        }
+
+        if (!NotificationHelper.getUserId(this).isEmpty()) {
+            NotificationHelper.schedulePeriodicCheck(this);
+            NotificationService.enqueueWork(this);
         }
 
         if (NetworkUtils.isNetworkAvailable(this)) {
@@ -473,8 +478,23 @@ public class MainActivity extends Activity {
         if (intent != null) {
             String notificationUrl = intent.getStringExtra("notification_url");
             if (notificationUrl != null && !notificationUrl.isEmpty() && webView != null) {
-                webView.loadUrl(notificationUrl);
+                webView.loadUrl(resolveNotificationUrl(notificationUrl));
             }
+        }
+    }
+
+    private String resolveNotificationUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.isEmpty()) return TARGET_URL;
+        if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
+            return rawUrl;
+        }
+        try {
+            Uri base = Uri.parse(TARGET_URL);
+            String origin = base.getScheme() + "://" + base.getAuthority();
+            if (!rawUrl.startsWith("/")) rawUrl = "/" + rawUrl;
+            return origin + rawUrl;
+        } catch (Exception e) {
+            return TARGET_URL;
         }
     }
 
