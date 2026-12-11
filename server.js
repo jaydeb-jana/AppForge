@@ -264,6 +264,7 @@ app.get('/api/simulator-proxy', (req, res) => {
       const bodyChunks = [];
       upstreamRes.on('data', chunk => bodyChunks.push(chunk));
       upstreamRes.on('end', () => {
+        if (res.headersSent) return;
         const contentType = upstreamRes.headers['content-type'] || 'text/html';
         res.setHeader('Content-Type', contentType);
         res.setHeader('X-Frame-Options', 'ALLOWALL');
@@ -290,11 +291,13 @@ app.get('/api/simulator-proxy', (req, res) => {
     });
 
     request.on('error', (err) => {
+      if (res.headersSent) return;
       res.status(502).send(`<!DOCTYPE html><html><body style="font-family:sans-serif;padding:30px;text-align:center;color:#64748B;background:#F8FAFC;"><h3>Live Preview Notice</h3><p>Could not connect to preview (${err.message}). The APK will still load this URL natively.</p></body></html>`);
     });
 
     request.setTimeout(10000, () => {
       request.destroy();
+      if (res.headersSent) return;
       res.status(504).send('<!DOCTYPE html><html><body style="font-family:sans-serif;padding:30px;text-align:center;color:#64748B;"><h3>Preview Timed Out</h3><p>Server took too long to respond.</p></body></html>');
     });
 

@@ -1,0 +1,56 @@
+<%- include('partials/head') %>
+<%- include('partials/app-shell-start') %>
+
+<div class="page-header">
+  <div>
+    <h1>Projects</h1>
+    <p class="muted">Track deliverables, budgets, and team allocation.</p>
+  </div>
+  <div style="display:flex; gap: 0.45rem;">
+    <a href="/projects?status=all" class="btn btn-sm <%= filter === 'all' ? 'btn-primary' : 'btn-secondary' %>">All</a>
+    <a href="/projects?status=active" class="btn btn-sm <%= filter === 'active' ? 'btn-primary' : 'btn-secondary' %>">Active</a>
+    <a href="/projects?status=completed" class="btn btn-sm <%= filter === 'completed' ? 'btn-primary' : 'btn-secondary' %>">Completed</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+  <h3 style="margin-bottom: 0.85rem;">➕ Launch New Project</h3>
+  <form action="/projects" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem;">
+    <input type="text" name="name" class="form-input" placeholder="Project Name" required>
+    <input type="text" name="client" class="form-input" placeholder="Team / Client" value="Product Team">
+    <input type="text" name="budget" class="form-input" placeholder="Budget" value="$7,500">
+    <input type="number" name="progress" class="form-input" min="0" max="100" value="30" placeholder="Progress %">
+    <button type="submit" class="btn btn-primary">Create Project</button>
+  </form>
+</div>
+
+<div class="grid-2">
+  <% projects.forEach(p => { %>
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: start; gap: 0.5rem; margin-bottom: 0.75rem;">
+        <div>
+          <h3><%= p.name %></h3>
+          <div class="muted" style="font-size: 0.82rem;"><%= p.client %> • <%= p.members %> members</div>
+        </div>
+        <span class="pill <%= p.status === 'completed' ? 'pill-low' : 'pill-info' %>"><%= p.status %></span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:0.4rem;">
+        <span class="muted">Completion</span>
+        <strong><%= p.progress %>%</strong>
+      </div>
+      <div class="progress-track" style="margin-bottom: 1rem;">
+        <div class="progress-fill" style="width: <%= p.progress %>%;"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="muted" style="font-size:0.85rem;">Budget: <strong style="color:var(--text);"><%= p.budget %></strong></span>
+        <form action="/projects/<%= p.id %>/delete" method="POST">
+          <button type="submit" class="btn btn-danger btn-sm">Archive</button>
+        </form>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('partials/app-shell-end') %>

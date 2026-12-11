@@ -1,0 +1,19 @@
+{
+  "name": "pulseflow-saas",
+  "version": "1.0.0",
+  "description": "PulseFlow SaaS - Modern Team Productivity, Analytics & Subscription SaaS Platform (EJS + Express, Render-Ready)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}

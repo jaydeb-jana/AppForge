@@ -1,0 +1,109 @@
+<%- include('partials/head') %>
+<%- include('partials/app-shell-start') %>
+
+<div class="page-header">
+  <div>
+    <h1>Good morning, <%= ws.user.name.split(' ')[0] %> 👋</h1>
+    <p class="muted">Here is what is happening across <%= ws.user.company %> today.</p>
+  </div>
+  <a href="/projects" class="btn btn-primary btn-sm">+ View Projects</a>
+</div>
+
+<div class="grid-4" style="margin-bottom: 1.5rem;">
+  <div class="stat-card">
+    <div class="stat-label">Monthly Recurring</div>
+    <div class="stat-val"><%= stats.mrr %></div>
+    <div class="stat-delta">↑ 14.2% vs last month</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Users</div>
+    <div class="stat-val"><%= stats.activeUsers %></div>
+    <div class="stat-delta">↑ 8.6% new signups</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Sprint Completion</div>
+    <div class="stat-val"><%= stats.completionRate %>%</div>
+    <div class="stat-delta">On schedule</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Projects</div>
+    <div class="stat-val"><%= stats.activeProjects %></div>
+    <div class="stat-delta">Across 4 teams</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Quick Create Task & Task List -->
+  <div class="card">
+    <h3 style="margin-bottom: 1rem;">✅ Sprint Tasks</h3>
+
+    <form action="/tasks" method="POST" style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
+      <input type="text" name="title" class="form-input" placeholder="Add a new sprint task..." style="flex: 1; min-width: 180px;" required>
+      <select name="priority" class="form-select" style="width: auto;">
+        <option value="High">High</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Add</button>
+    </form>
+
+    <div>
+      <% if (ws.tasks.length === 0) { %>
+        <p class="muted">No tasks yet. Add one above!</p>
+      <% } %>
+      <% ws.tasks.forEach(task => { %>
+        <div class="task-row">
+          <div style="display:flex; align-items:center; gap: 0.75rem; min-width: 0; flex: 1;">
+            <form action="/tasks/<%= task.id %>/toggle" method="POST">
+              <button type="submit" class="btn btn-secondary btn-sm" title="Toggle Complete" style="padding: 0.35rem 0.55rem;">
+                <%= task.status === 'done' ? '☑' : '☐' %>
+              </button>
+            </form>
+            <div style="min-width: 0;">
+              <div class="task-title <%= task.status === 'done' ? 'done' : '' %>" style="font-weight: 600; font-size: 0.92rem; overflow:hidden; text-overflow:ellipsis;">
+                <%= task.title %>
+              </div>
+              <div class="muted" style="font-size: 0.76rem;">
+                <%= task.project %> • Due <%= task.due %>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap: 0.45rem;">
+            <span class="pill <%= task.priority === 'High' ? 'pill-high' : task.priority === 'Medium' ? 'pill-medium' : 'pill-low' %>">
+              <%= task.priority %>
+            </span>
+            <form action="/tasks/<%= task.id %>/delete" method="POST">
+              <button type="submit" class="btn btn-danger btn-sm" style="padding: 0.28rem 0.5rem;">✕</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- Recent Activity & Quick Actions -->
+  <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+    <div class="card">
+      <h3 style="margin-bottom: 0.85rem;">⚡ Recent Workspace Activity</h3>
+      <% ws.activities.slice(0, 5).forEach(act => { %>
+        <div style="padding: 0.65rem 0; border-bottom: 1px solid var(--border); font-size: 0.88rem;">
+          <div><%= act.text %></div>
+          <div class="muted" style="font-size: 0.75rem;"><%= act.time %></div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(6,182,212,0.12));">
+      <h3>📱 APK Feature Quick Checks</h3>
+      <p class="muted" style="margin: 0.4rem 0 1rem;">
+        Test native Android capabilities directly from inside your built APK:
+      </p>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="/billing" class="btn btn-secondary btn-sm">📥 Test File Download</a>
+        <a href="/settings" class="btn btn-primary btn-sm">📸 Camera &amp; GPS Lab</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/app-shell-end') %>

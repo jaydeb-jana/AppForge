@@ -1,0 +1,41 @@
+<%- include('partials/head') %>
+
+<header class="pub-nav">
+  <div class="pub-nav-inner">
+    <a href="/" class="brand">
+      <img src="/images/icon-192.png" alt="PulseFlow Logo">
+      <span>PulseFlow</span>
+      <span class="brand-badge">SaaS</span>
+    </a>
+    <a href="/register" class="btn btn-secondary btn-sm">Create Account</a>
+  </div>
+</header>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <img src="/images/icon-192.png" alt="Logo" style="width:52px; height:52px; border-radius:14px; margin-bottom:0.75rem;">
+      <h1 style="font-size: 1.45rem;">Welcome Back</h1>
+      <p class="muted">Sign in to your PulseFlow SaaS workspace</p>
+    </div>
+
+    <form action="/login" method="POST">
+      <div class="form-group">
+        <label class="form-label" for="email">Work Email</label>
+        <input type="email" id="email" name="email" class="form-input" value="alex@pulseflow.io" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" id="password" name="password" class="form-input" value="demo123456" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top: 0.5rem;">Sign In to Workspace →</button>
+    </form>
+
+    <p class="muted" style="text-align:center; margin-top: 1.25rem; font-size: 0.85rem;">
+      Need a new organization? <a href="/register" style="color: #818cf8; font-weight: 600;">Create Workspace</a>
+    </p>
+  </div>
+</div>
+
+</body>
+</html>

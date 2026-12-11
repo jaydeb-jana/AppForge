@@ -1,0 +1,86 @@
+<%- include('partials/head') %>
+<%- include('partials/app-shell-start') %>
+
+<div class="page-header">
+  <div>
+    <h1>Workspace Settings &amp; Native Bridge Lab</h1>
+    <p class="muted">Update your profile or test native Android WebView permissions.</p>
+  </div>
+</div>
+
+<% if (saved) { %>
+  <div class="alert-success">✅ Workspace profile &amp; avatar saved!</div>
+<% } %>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-bottom: 1rem;">👤 Profile &amp; Camera / File Upload</h3>
+    <form action="/settings/profile" method="POST" enctype="multipart/form-data">
+      <div style="display:flex; align-items:center; gap: 1rem; margin-bottom: 1rem;">
+        <div id="avatarPreview" class="avatar-circle" style="width: 56px; height: 56px; font-size: 1.25rem;">
+          <% if (ws.user.avatarDataUrl) { %>
+            <img src="<%= ws.user.avatarDataUrl %>" alt="Avatar">
+          <% } else { %>
+            <%= ws.user.name.charAt(0).toUpperCase() %>
+          <% } %>
+        </div>
+        <div style="flex:1;">
+          <label class="form-label" for="avatarInput">Upload Profile Photo (Camera / Gallery)</label>
+          <input type="file" id="avatarInput" name="avatar" accept="image/*" class="form-input" style="padding: 0.45rem;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name</label>
+        <input type="text" id="name" name="name" class="form-input" value="<%= ws.user.name %>" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="company">Company Name</label>
+        <input type="text" id="company" name="company" class="form-input" value="<%= ws.user.company %>" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Save Profile Changes</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom: 0.75rem;">📱 Native Android App Bridge Lab</h3>
+    <p class="muted" style="margin-bottom: 1rem;">
+      Use these controls inside your generated APK to verify native device features:
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap: 0.85rem;">
+      <div style="padding: 0.85rem; border: 1px solid var(--border); border-radius: 12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <strong>📍 GPS Geolocation</strong>
+          <button type="button" id="btnTestGeo" class="btn btn-secondary btn-sm">Get Location</button>
+        </div>
+        <div id="geoOutput" class="muted" style="font-size:0.8rem; margin-top: 0.45rem;">Tap to request Android GPS permission</div>
+      </div>
+
+      <div style="padding: 0.85rem; border: 1px solid var(--border); border-radius: 12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <strong>🔗 Native Share &amp; Haptics</strong>
+          <button type="button" id="btnTestShare" class="btn btn-secondary btn-sm">Share App</button>
+        </div>
+        <div id="shareOutput" class="muted" style="font-size:0.8rem; margin-top: 0.45rem;">Tests navigator.share + vibration</div>
+      </div>
+
+      <div style="padding: 0.85rem; border: 1px solid var(--border); border-radius: 12px;">
+        <strong style="display:block; margin-bottom:0.5rem;">⚡ Deep Link / Scheme Handlers</strong>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <a href="mailto:support@pulseflow.io?subject=PulseFlow%20Support" class="btn btn-secondary btn-sm">✉️ Mail App</a>
+          <a href="tel:+18005550199" class="btn btn-secondary btn-sm">📞 Dialer</a>
+          <a href="https://render.com" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">🌐 External Browser</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+      <a href="/logout" class="btn btn-danger btn-block">Sign Out of Workspace</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/app-shell-end') %>

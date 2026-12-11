@@ -1,0 +1,61 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="/" class="brand">
+      <img src="/images/icon-192.png" alt="PulseFlow">
+      <span>PulseFlow</span>
+      <span class="brand-badge">SaaS</span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <a href="/dashboard" class="nav-item <%= currentPath === '/dashboard' ? 'active' : '' %>">
+        <span>📊</span> Dashboard
+      </a>
+      <a href="/projects" class="nav-item <%= currentPath === '/projects' ? 'active' : '' %>">
+        <span>📁</span> Projects
+      </a>
+      <a href="/analytics" class="nav-item <%= currentPath === '/analytics' ? 'active' : '' %>">
+        <span>📈</span> Analytics
+      </a>
+      <a href="/billing" class="nav-item <%= currentPath === '/billing' ? 'active' : '' %>">
+        <span>💳</span> Billing & Plans
+      </a>
+      <a href="/settings" class="nav-item <%= currentPath === '/settings' ? 'active' : '' %>">
+        <span>⚙️</span> Settings & Lab
+      </a>
+    </nav>
+
+    <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
+      <div class="muted" style="font-size: 0.78rem; margin-bottom: 0.6rem;">
+        Plan: <strong style="color: #a5b4fc;"><%= ws.user.plan %></strong>
+      </div>
+      <a href="/logout" class="btn btn-secondary btn-sm btn-block">Sign Out</a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <a href="/dashboard" class="topbar-mobile-brand">
+        <img src="/images/icon-192.png" alt="PulseFlow">
+        <span>PulseFlow</span>
+      </a>
+
+      <div class="hide-mobile muted" style="font-size: 0.85rem;">
+        Workspace: <strong style="color: var(--text);"><%= ws.user.company %></strong>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 0.65rem;">
+        <a href="/billing" class="pill pill-info hide-mobile"><%= ws.user.plan %></a>
+        <a href="/settings" class="user-chip">
+          <span class="avatar-circle">
+            <% if (ws.user.avatarDataUrl) { %>
+              <img src="<%= ws.user.avatarDataUrl %>" alt="Avatar">
+            <% } else { %>
+              <%= ws.user.name.charAt(0).toUpperCase() %>
+            <% } %>
+          </span>
+          <span><%= ws.user.name %></span>
+        </a>
+      </div>
+    </header>
+
+    <main class="content">

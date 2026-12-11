@@ -1,0 +1,30 @@
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-bottom-nav">
+  <a href="/dashboard" class="mobile-tab <%= currentPath === '/dashboard' ? 'active' : '' %>">
+    <span class="ico">📊</span>
+    <span>Home</span>
+  </a>
+  <a href="/projects" class="mobile-tab <%= currentPath === '/projects' ? 'active' : '' %>">
+    <span class="ico">📁</span>
+    <span>Projects</span>
+  </a>
+  <a href="/analytics" class="mobile-tab <%= currentPath === '/analytics' ? 'active' : '' %>">
+    <span class="ico">📈</span>
+    <span>Stats</span>
+  </a>
+  <a href="/billing" class="mobile-tab <%= currentPath === '/billing' ? 'active' : '' %>">
+    <span class="ico">💳</span>
+    <span>Billing</span>
+  </a>
+  <a href="/settings" class="mobile-tab <%= currentPath === '/settings' ? 'active' : '' %>">
+    <span class="ico">⚙️</span>
+    <span>Settings</span>
+  </a>
+</nav>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

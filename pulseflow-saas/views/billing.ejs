@@ -1,0 +1,69 @@
+<%- include('partials/head') %>
+<%- include('partials/app-shell-start') %>
+
+<div class="page-header">
+  <div>
+    <h1>Billing &amp; Subscription</h1>
+    <p class="muted">Manage your SaaS tier and download official receipts.</p>
+  </div>
+  <span class="pill pill-info">Current: <%= ws.user.plan %></span>
+</div>
+
+<% if (message) { %>
+  <div class="alert-success">✅ <%= message %></div>
+<% } %>
+
+<div class="grid-3" style="margin-bottom: 1.5rem;">
+  <% const plans = [
+    { name: 'Starter', price: '$19/mo', desc: '5 team seats, basic boards & CSV exports' },
+    { name: 'Pro Growth', price: '$49/mo', desc: 'Unlimited projects, revenue analytics & receipts' },
+    { name: 'Enterprise', price: '$149/mo', desc: 'Dedicated SLA, custom SSO & compliance logs' }
+  ]; %>
+  <% plans.forEach(p => { %>
+    <div class="card" style="<%= ws.user.plan === p.name ? 'border-color: rgba(99,102,241,0.7);' : '' %>">
+      <h3><%= p.name %></h3>
+      <div style="font-size: 1.6rem; font-weight: 800; margin: 0.5rem 0;"><%= p.price %></div>
+      <p class="muted" style="margin-bottom: 1rem;"><%= p.desc %></p>
+      <form action="/billing/plan" method="POST">
+        <input type="hidden" name="plan" value="<%= p.name %>">
+        <button type="submit" class="btn btn-block <%= ws.user.plan === p.name ? 'btn-secondary' : 'btn-primary' %>" <%= ws.user.plan === p.name ? 'disabled' : '' %>>
+          <%= ws.user.plan === p.name ? '✓ Active Plan' : 'Switch to ' + p.name %>
+        </button>
+      </form>
+    </div>
+  <% }) %>
+</div>
+
+<div class="card">
+  <h3 style="margin-bottom: 1rem;">🧾 Billing Invoices (DownloadManager Test)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Invoice ID</th>
+          <th>Date</th>
+          <th>Plan</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Receipt</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% ws.invoices.forEach(inv => { %>
+          <tr>
+            <td><strong><%= inv.id %></strong></td>
+            <td class="muted"><%= inv.date %></td>
+            <td><%= inv.plan %></td>
+            <td><%= inv.amount %></td>
+            <td><span class="pill pill-low"><%= inv.status %></span></td>
+            <td>
+              <a href="/billing/invoice/<%= inv.id %>" class="btn btn-secondary btn-sm">📥 Download</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/app-shell-end') %>
